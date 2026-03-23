@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import userRegister from '@/libs/userRegister';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -10,40 +11,24 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [tel, setTel] = useState('');
   const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault(); 
-
-    const payload = {
-      name: name,
-      tel: tel,
-      email: email,
-      password: password,
-      role: "user"
-    };
+    setError('');
 
     try {
-      // 4. ยิง API ไปที่ Backend (อย่าลืมเปลี่ยน URL ให้เป็นพอร์ตของ Backend คุณนะครับ)
-      // ตัวอย่างสมมติว่า Backend รันอยู่ที่พอร์ต 5000
-      const response = await fetch('http://localhost:5000/api/v1/auth/register', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(payload),
-      });
-
-      if (response.ok) {
-        alert("Registration Successful!");
-        router.push('/api/auth/signin'); // ถ้าสำเร็จให้เด้งไปหน้า Login
-      } else {
-        // กรณีฝั่ง Backend ส่ง Error กลับมา (เช่น อีเมลซ้ำ)
-        const errorData = await response.json();
-        alert(`Registration failed: ${errorData.message || 'Unknown error'}`);
-      }
+      setIsLoading(true);
+      const response = await userRegister(name, email, tel, password);
+      alert("Registration Successful!");
+      router.push('/login');
     } catch (error) {
-      console.error('Error submitting form:', error);
-      alert("Something went wrong. Please try again later.");
+      console.error('Registration error:', error);
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+      setError(errorMessage);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -52,6 +37,12 @@ export default function RegisterPage() {
       
       <div className="bg-white w-full max-w-sm rounded-[3rem] p-10 shadow-lg">
         <h1 className="text-3xl font-bold text-center mb-8 text-black">Register</h1>
+        
+        {error && (
+          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg mb-6 text-sm">
+            {error}
+          </div>
+        )}
         
         <form onSubmit={handleSubmit} className="flex flex-col gap-5">
           
@@ -93,9 +84,10 @@ export default function RegisterPage() {
 
           <button 
             type="submit" 
-            className="mt-4 w-full bg-[#2a2a30] text-white font-semibold py-3 rounded-full hover:bg-black transition"
+            disabled={isLoading}
+            className="mt-4 w-full bg-[#2a2a30] text-white font-semibold py-3 rounded-full hover:bg-black transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Create Account
+            {isLoading ? 'Creating Account...' : 'Create Account'}
           </button>
 
         </form>

@@ -27,6 +27,9 @@ export default async function TopMenu(){
             <div className='flex-1 flex flex-row items-center justify-center h-full gap-8 text-white'>
                 <TopMenuItem title='Reservation' pageRef='/booking'/>
                 <TopMenuItem title='My Reservation' pageRef='/mybooking'/>
+                {session?.user?.role === 'admin' && (
+                    <TopMenuItem title='status' pageRef='/admin/reservations'/>
+                )}
             </div>
 
             <div className='flex-1 flex flex-row justify-end items-center h-full gap-4 text-white'>

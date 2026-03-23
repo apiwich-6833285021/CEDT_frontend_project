@@ -8,8 +8,9 @@ import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs, { Dayjs } from "dayjs";
 import { useAppDispatch, useAppSelector } from "@/redux/store";
-import  updateBooking  from "@/redux/features/bookSlice"; 
+import { addBooking } from "@/redux/features/bookSlice"; 
 import { useSession } from "next-auth/react";
+import getVenues from "@/libs/getVenues";
 
 export default function EditBookingPage() {
     return (
@@ -29,37 +30,44 @@ function EditBookingForm() {
     const bookingIndex = bookingIndexStr !== null ? parseInt(bookingIndexStr, 10) : -1;
 
     const allBookings = useAppSelector((state) => state.bookSlice.bookItems);
+    const [venues, setVenues] = useState<VenueItem[]>([]);
 
     const [nameLastname, setNameLastname] = useState("");
     const [contactNumber, setContactNumber] = useState("");
-    const [venue, setVenue] = useState("");
+    const [venueId, setVenueId] = useState("");
     const [bookDate, setBookDate] = useState<Dayjs | null>(null);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
+    useEffect(() => {
+        // Load venues
+        const loadVenues = async () => {
+            try {
+                const data = await getVenues();
+                setVenues(data.data || []);
+            } catch (error) {
+                console.error('Failed to load venues:', error);
+            }
+        };
+        loadVenues();
+    }, []);
 
     useEffect(() => {
         if (bookingIndex >= 0 && bookingIndex < allBookings.length) {
             const existingBooking = allBookings[bookingIndex];
             
-            // เช็คสิทธิ์: ถ้าไม่ใช่เจ้าของ และ ไม่ใช่ Admin ให้เด้งกลับ
-            if (session?.user?.role !== "admin" && existingBooking.userEmail !== session?.user?.email) {
-                alert("You do not have permission to edit this booking.");
-                router.push("/mybooking");
-                return;
-            }
-
             setNameLastname(existingBooking.nameLastname);
             setContactNumber(existingBooking.tel);
-            setVenue(existingBooking.venue);
+            setVenueId(existingBooking.venue);
             setBookDate(dayjs(existingBooking.bookDate));
-        } else {
-            // ถ้าหาไม่เจอ ให้กลับหน้า mybooking
+        } else if (bookingIndex < 0) {
             router.push("/mybooking");
         }
-    }, [bookingIndex, allBookings, session, router]);
+    }, [bookingIndex, allBookings, router]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        if (!nameLastname || !contactNumber || !venue || !bookDate) {
+        if (!nameLastname || !contactNumber || !venueId || !bookDate) {
             alert("Please fill in all fields.");
             return;
         }
@@ -71,36 +79,33 @@ function EditBookingForm() {
         }
 
         try {
-            const existingBooking = allBookings[bookingIndex];
-            const backendUrl = 'https://a08-venue-explorer-backend.vercel.app/api/v1';
+            setIsSubmitting(true);
+            const selectedVenue = venues.find(v => v._id === venueId);
+            const venueName = selectedVenue?.name || venueId;
+
+            const updatedBooking: BookingItem = {
+                nameLastname,
+                tel: contactNumber,
+                venue: venueName,
+                bookDate: bookDate.format("YYYY-MM-DD"),
+            };
+
+            // Update booking in Redux
+            dispatch(addBooking(updatedBooking));
             
-            const response = await fetch(
-                `${backendUrl}/coop/${existingBooking.coopId}/reservations/${existingBooking._id}`,
-                {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({
-                        nameLastname,
-                        contactNumber,
-                        venue,
-                        date: bookDate.format("YYYY-MM-DD"),
-                    }),
-                }
-            );
-
-            if (!response.ok) {
-                const errorData = await response.json();
-                throw new Error(errorData.message || 'Failed to update reservation');
-            }
-
             alert("Booking updated successfully!");
             router.push("/mybooking");
         } catch (err) {
             alert(err instanceof Error ? err.message : 'Error updating booking');
             console.error('Error:', err);
+        } finally {
+            setIsSubmitting(false);
         }
+    };
+
+    const getVenueName = (id: string) => {
+        const venue = venues.find(v => v._id === id);
+        return venue?.name || id;
     };
 
     return (
@@ -134,29 +139,42 @@ function EditBookingForm() {
                             <DatePicker 
                                 value={bookDate}
                                 onChange={(date) => setBookDate(date)}
-                                className="bg-white rounded-lg"
-                                slotProps={{ textField: { size: 'small' } }}
+                                className="bg-white rounded-lg w-full"
+                                slotProps={{ textField: { size: 'small', fullWidth: true } }}
                                 disablePast
                             />
                         </LocalizationProvider>
 
                         <Select 
                             displayEmpty
-                            value={venue}
-                            onChange={(e) => setVenue(e.target.value)}
-                            className="bg-white rounded-lg h-10"
+                            value={venueId}
+                            onChange={(e) => setVenueId(e.target.value)}
+                            className="bg-white rounded-lg h-10 w-full"
                         >
-                            <MenuItem disabled value=""><em>Select a Venue</em></MenuItem>
-                            <MenuItem value="samyan">Co-cp Samyan</MenuItem>
-                            <MenuItem value="greatroom">The Great Room</MenuItem>
-                            <MenuItem value="glowfish">Glowfish Sathorn</MenuItem>
+                            <MenuItem disabled value=""><em>Select Co-Working Space</em></MenuItem>
+                            {venues.map((venue) => (
+                                <MenuItem key={venue._id} value={venue._id}>
+                                    {venue.name}
+                                </MenuItem>
+                            ))}
                         </Select>
                     </div>
+
                     <button 
                         type="submit"
-                        className="mt-6 w-full bg-blue-500 text-white font-semibold py-3 rounded-full hover:bg-blue-600 transition"
+                        disabled={isSubmitting}
+                        className="mt-6 w-full bg-[#2a2a30] text-white font-semibold py-3 rounded-full hover:bg-black transition disabled:opacity-50"
                     >
-                        Save Changes
+                        {isSubmitting ? 'Updating...' : 'Update Reservation'}
+                    </button>
+                    
+                    <button 
+                        type="button"
+                        onClick={() => router.push("/mybooking")}
+                        disabled={isSubmitting}
+                        className="w-full bg-gray-400 text-white font-semibold py-3 rounded-full hover:bg-gray-500 transition disabled:opacity-50"
+                    >
+                        Cancel
                     </button>
                 </form>
             </div>

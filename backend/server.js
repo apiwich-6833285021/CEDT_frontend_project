@@ -17,8 +17,8 @@ const swaggerJsDoc = require('swagger-jsdoc');
 const swaggerUI = require('swagger-ui-express');
 
 const coops = require ('./routes/coop.js')
-const reservations = require('./routes/reservation')
-const auth = require('./routes/auth');
+const reservations = require('./routes/reservation.js')
+const auth = require('./routes/auth.js');
 
 require('./cronJobs.js');
 dotenv.config({ path: './config.env' });
@@ -71,3 +71,5 @@ process.on('unhandledRejection',(err,promise) => {
     console.log(`Error: ${err.message}`);
     server.close(() => process.exit(1));
 });
+
+module.exports = app;

@@ -4,14 +4,18 @@ const BannedUser = require('../models/BannedUser');
 
 exports.getReservations = async (req,res,next) => {
     let query;
-    if(req.user.role !== 'admin'){
+    
+    // If own=true is specified, return only current user's reservations (even for admins)
+    const getOwnOnly = req.query.own === 'true';
+    
+    if(req.user.role !== 'admin' || getOwnOnly){
         //user ดูได้แค่ reservation ของตัวเอง
         query = Reservation.find({user:req.user.id}).populate({
             path: 'coop',
             select: 'name'
         });
     }else{
-        // admin ดูได้หมดเรยย
+        // admin ดูได้หมดเรยย (regardless of ?all parameter)
         query = Reservation.find()
         .populate({
             path: 'user',
@@ -72,14 +76,14 @@ exports.addReservation = async (req,res,next) => {
                 message: 'You are banned from making reservations'
             });
         }
-        // check limit (pending & checked_in)
+        // check limit (pending & checked_in) - applies to all users including admins
         req.body.user = req.user.id;
         const existedReservations = await Reservation.countDocuments({
             user: req.user.id,
             status: { $in: ['pending', 'checked_in'] }
         });
 
-        if(existedReservations >= 3 && req.user.role !== 'admin'){
+        if(existedReservations >= 3){
             return res.status(400).json({success:false, message: `The user with ID ${req.user.id} has already made 3 reservations`});
         }
 

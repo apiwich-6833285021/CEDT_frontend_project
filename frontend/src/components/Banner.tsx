@@ -39,9 +39,9 @@ export default function Banner(){
                 </button>
             </div>
 
-            {session ? (
+            {session?.user?.name ? (
                 <div className="absolute z-30 bottom-10 left-1/2 -translate-x-1/2 font-semibold text-white text-2xl drop-shadow-md pointer-events-none">
-                    Welcome, {session.user?.name}
+                    Welcome, {session.user.name}!
                 </div>
             ) : null}
             
