@@ -147,9 +147,9 @@ function EditBookingForm() {
                             className="bg-white rounded-lg h-10"
                         >
                             <MenuItem disabled value=""><em>Select a Venue</em></MenuItem>
-                            <MenuItem value="Bloom">The Bloom Pavilion</MenuItem>
-                            <MenuItem value="Spark">Spark Space</MenuItem>
-                            <MenuItem value="GrandTable">The Grand Table</MenuItem>
+                            <MenuItem value="samyan">Co-cp Samyan</MenuItem>
+                            <MenuItem value="greatroom">The Great Room</MenuItem>
+                            <MenuItem value="glowfish">Glowfish Sathorn</MenuItem>
                         </Select>
                     </div>
                     <button 

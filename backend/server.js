@@ -4,6 +4,7 @@ setServers(["1.1.1.1", "8.8.8.8"]);
 
 const express = require('express');
 const dotenv = require('dotenv');
+
 const connectDB = require('./config/db.js');
 const cookieParser = require('cookie-parser');
 const mongoSanitize = require('express-mongo-sanitize');
@@ -20,8 +21,8 @@ const reservations = require('./routes/reservation')
 const auth = require('./routes/auth');
 
 require('./cronJobs.js');
+dotenv.config({ path: './config.env' });
 
-dotenv.config({path:'./config/config.env'});
 connectDB();
 const app=express();
 app.set('query parser','extended');

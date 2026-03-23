@@ -72,15 +72,15 @@ exports.addReservation = async (req,res,next) => {
                 message: 'You are banned from making reservations'
             });
         }
-        // check limit (pending & checked_in) - applies to ALL users including admin
+        // check limit (pending & checked_in)
         req.body.user = req.user.id;
         const existedReservations = await Reservation.countDocuments({
             user: req.user.id,
             status: { $in: ['pending', 'checked_in'] }
         });
 
-        if(existedReservations >= 3){
-            return res.status(400).json({success:false, message: `Cannot exceed 3 active reservations. You currently have ${existedReservations} active reservations`});
+        if(existedReservations >= 3 && req.user.role !== 'admin'){
+            return res.status(400).json({success:false, message: `The user with ID ${req.user.id} has already made 3 reservations`});
         }
 
         const reservation = await Reservation.create(req.body);

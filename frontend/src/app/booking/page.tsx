@@ -53,7 +53,7 @@ export default function Booking() {
             
             <div className="bg-white w-full max-w-md rounded-[3rem] p-10 shadow-lg">
                 
-                <h1 className="text-3xl font-bold text-center mb-8 text-black">Venue Reservation</h1>
+                <h1 className="text-3xl font-bold text-center mb-8 text-black">Co-working Space Reservation</h1>
 
                 <form onSubmit={handleSubmit} className="flex flex-col gap-5">
                     
@@ -93,10 +93,10 @@ export default function Booking() {
                             onChange={(e) => setVenue(e.target.value)}
                             className="bg-white rounded-lg h-10"
                         >
-                            <MenuItem disabled value=""><em>Select a Venue</em></MenuItem>
-                            <MenuItem value="Bloom">The Bloom Pavilion</MenuItem>
-                            <MenuItem value="Spark">Spark Space</MenuItem>
-                            <MenuItem value="GrandTable">The Grand Table</MenuItem>
+                            <MenuItem disabled value=""><em>Select Co-Working Space</em></MenuItem>
+                            <MenuItem value="samyan">Co-cp Samyan</MenuItem>
+                            <MenuItem value="greatroom">The Great Room</MenuItem>
+                            <MenuItem value="glowfish">Glowfish Sathorn</MenuItem>
                         </Select>
                     </div>
 
@@ -104,7 +104,7 @@ export default function Booking() {
                         type="submit"
                         className="mt-6 w-full bg-[#2a2a30] text-white font-semibold py-3 rounded-full hover:bg-black transition"
                     >
-                        Book Venue
+                        Book your Co-op
                     </button>
 
                 </form>

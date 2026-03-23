@@ -37,20 +37,12 @@ export default async function VenueDetailPage( {params} : {params: Promise<{vid:
                             <span className="font-medium text-black">{venue.address}</span>
                         </div>
                         <div className="flex flex-col">
-                            <span className="text-sm text-gray-400 font-semibold uppercase tracking-wide">District</span>
-                            <span className="font-medium text-black">{venue.district}</span>
+                            <span className="text-sm text-gray-400 font-semibold uppercase tracking-wide">Open Time</span>
+                            <span className="font-medium text-black">{venue.open_time}</span>
                         </div>
                         <div className="flex flex-col">
-                            <span className="text-sm text-gray-400 font-semibold uppercase tracking-wide">Province</span>
-                            <span className="font-medium text-black">{venue.province}</span>
-                        </div>
-                        <div className="flex flex-col">
-                            <span className="text-sm text-gray-400 font-semibold uppercase tracking-wide">Postal Code</span>
-                            <span className="font-medium text-black">{venue.postalcode}</span>
-                        </div>
-                        <div className="flex flex-col">
-                            <span className="text-sm text-gray-400 font-semibold uppercase tracking-wide">Daily Rate</span>
-                            <span className="font-medium text-black text-xl">${venue.dailyrate}</span>
+                            <span className="text-sm text-gray-400 font-semibold uppercase tracking-wide">Close Time</span>
+                            <span className="font-medium text-black">{venue.close_time}</span>
                         </div>
                         <div className="flex flex-col md:col-span-2">
                             <span className="text-sm text-gray-400 font-semibold uppercase tracking-wide">Tel</span>
