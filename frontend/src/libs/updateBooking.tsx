@@ -4,7 +4,7 @@ export default async function updateBooking(
   bookingDate: string
 ): Promise<void> {
   const response = await fetch(
-    `https://be-coop.vercel.app/api/v1/coops/bookings/${bookingId}`,
+    `https://be-coop.vercel.app/api/v1/reservations/${bookingId}`,
     {
       method: 'PUT',
       headers: {

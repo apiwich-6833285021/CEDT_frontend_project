@@ -2,7 +2,7 @@ export default async function getUserProfile(token: string) {
     const response = await fetch("https://be-coop.vercel.app/api/v1/auth/me", {
         method: "GET",
         headers: {
-            authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${token}`,
         },
     });
     if (!response.ok) {

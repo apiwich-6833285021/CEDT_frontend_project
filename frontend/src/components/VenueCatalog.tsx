@@ -2,7 +2,7 @@ import Card from "./Card";
 import Link from "next/link";
 import getVenues from "@/libs/getVenues";
 
-export default async function VenueCatalog( {venuesJson}:{venuesJson: Promise<VenueJson>}){ 
+export default async function VenueCatalog(){
     const venues = await getVenues();
     return(
         <>
