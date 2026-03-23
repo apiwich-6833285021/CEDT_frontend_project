@@ -160,7 +160,7 @@ export default function Booking() {
                             value={venueId}
                             onChange={(e) => setVenueId(e.target.value)}
                             disabled={loading}
-                            className="w-full bg-[#dcdcdc] text-black px-6 py-3 rounded-full outline-none focus:ring-2 focus:ring-gray-400"
+                            className="w-full bg-white text-gray-700 px-4 py-3 rounded-xl border border-gray-200 shadow-sm outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400 transition appearance-none cursor-pointer"
                         >
                             <option value="">
                                 {loading ? 'Loading...' : 'Select a venue'}
@@ -200,7 +200,7 @@ export default function Booking() {
                                 <select
                                     value={startTime}
                                     onChange={(e) => setStartTime(e.target.value)}
-                                    className="w-full bg-white text-black px-3 py-2 rounded border border-gray-300 outline-none focus:ring-2 focus:ring-gray-400"
+                                    className="w-full bg-white text-gray-700 px-3 py-2.5 rounded-xl border border-gray-200 shadow-sm outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400 transition appearance-none cursor-pointer"
                                 >
                                     {Array.from({ length: 24 }, (_, i) => {
                                         const hour = String(i).padStart(2, '0');
@@ -220,7 +220,7 @@ export default function Booking() {
                                 <select
                                     value={endTime}
                                     onChange={(e) => setEndTime(e.target.value)}
-                                    className="w-full bg-white text-black px-3 py-2 rounded border border-gray-300 outline-none focus:ring-2 focus:ring-gray-400"
+                                    className="w-full bg-white text-gray-700 px-3 py-2.5 rounded-xl border border-gray-200 shadow-sm outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400 transition appearance-none cursor-pointer"
                                 >
                                     {Array.from({ length: 24 }, (_, i) => {
                                         const hour = String(i).padStart(2, '0');
@@ -240,7 +240,7 @@ export default function Booking() {
                         disabled={isSubmitting || (session?.user?.role !== 'admin' && userBookingCount >= 3)}
                         className="mt-6 w-full bg-[#2a2a30] text-white font-semibold py-3 rounded-full hover:bg-black transition disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                        {isSubmitting ? 'Creating...' : 'Book your Co-op'}
+                        {isSubmitting ? 'Creating...' : 'Submit'}
                     </button>
                 </form>
             </div>
