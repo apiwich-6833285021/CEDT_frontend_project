@@ -197,12 +197,16 @@ export default function AdminReservationList() {
               </p>
             </div>
             <div>
-              <p className="text-sm text-gray-500 font-semibold">Status</p>
+              <p className="text-sm text-gray-500 font-semibold mb-1">Status</p>
               <select
                 value={reservation.status}
                 onChange={(e) => handleStatusChange(reservation, e.target.value)}
                 disabled={editingId === reservation._id}
-                className="bg-blue-50 border border-blue-300 rounded-lg px-3 py-1 text-sm font-semibold text-blue-800 cursor-pointer disabled:opacity-50"
+                className={`px-3 py-1.5 rounded-full text-sm font-semibold cursor-pointer border-0 outline-none shadow-sm disabled:opacity-50 appearance-none transition
+                  ${reservation.status === 'pending' ? 'bg-yellow-100 text-yellow-800' : ''}
+                  ${reservation.status === 'checked_in' ? 'bg-green-100 text-green-800' : ''}
+                  ${reservation.status === 'no_show' ? 'bg-red-100 text-red-800' : ''}
+                `}
               >
                 <option value="pending">Pending</option>
                 <option value="checked_in">Checked In</option>
