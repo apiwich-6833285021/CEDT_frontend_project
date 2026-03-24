@@ -66,27 +66,32 @@ export default function EditReservationPage() {
       const data = await response.json();
       const res = data.data;
 
-      // Authorization check: only owner or admin can edit
-      if (
-        session?.user?.role !== 'admin' &&
-        res.user._id !== session?.user?.id
-      ) {
-        alert('You do not have permission to edit this reservation');
-        router.push('/mybooking');
-        return;
-      }
+      console.log('Reservation data:', res);
 
-      // Can only edit pending reservations
-      if (res.status !== 'pending') {
-        alert('You can only edit pending reservations');
-        router.push('/mybooking');
-        return;
-      }
-
+      // Just load the reservation - authorization will be checked on the PUT request
       setReservation(res);
-      setBookDate(dayjs(res.date));
-      setStartTime(new Date(res.start_time).getHours().toString().padStart(2, '0'));
-      setEndTime(new Date(res.end_time).getHours().toString().padStart(2, '0'));
+      
+      if (res.date) {
+        setBookDate(dayjs(res.date));
+      }
+      
+      if (res.start_time) {
+        try {
+          const startHour = new Date(res.start_time).getHours().toString().padStart(2, '0');
+          setStartTime(startHour);
+        } catch (e) {
+          console.error('Error parsing start_time:', e);
+        }
+      }
+      
+      if (res.end_time) {
+        try {
+          const endHour = new Date(res.end_time).getHours().toString().padStart(2, '0');
+          setEndTime(endHour);
+        } catch (e) {
+          console.error('Error parsing end_time:', e);
+        }
+      }
     } catch (error) {
       console.error('Error fetching reservation:', error);
       alert('Failed to load reservation');
